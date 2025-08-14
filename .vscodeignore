@@ -11,3 +11,4 @@ src/test/**
 package-lock.json
 CHANGELOG.md
 Contributing.md
+.env
