@@ -1,28 +1,31 @@
-import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
+import js from '@eslint/js';
+import globals from 'globals';
 
-export default [{
-    files: ["**/*.ts"],
-}, {
-    plugins: {
-        "@typescript-eslint": typescriptEslint,
+export default [
+    js.configs.recommended,
+    {
+        languageOptions: {
+            globals: {
+                ...globals.node,
+                ...globals.vscode,
+                suite: 'readonly',
+                test: 'readonly'
+            },
+            ecmaVersion: 2020,
+            sourceType: 'module'
+        },
+        rules: {
+            'no-unused-vars': 'warn',
+            'no-console': 'off',
+            'prefer-const': 'error',
+            'no-var': 'error',
+            'no-case-declarations': 'error'
+        }
     },
-
-    languageOptions: {
-        parser: tsParser,
-        ecmaVersion: 2022,
-        sourceType: "module",
-    },
-
-    rules: {
-        "@typescript-eslint/naming-convention": ["warn", {
-            selector: "import",
-            format: ["camelCase", "PascalCase"],
-        }],
-
-        curly: "warn",
-        eqeqeq: "warn",
-        "no-throw-literal": "warn",
-        semi: "warn",
-    },
-}];
+    {
+        files: ['**/*.js'],
+        languageOptions: {
+            sourceType: 'commonjs'
+        }
+    }
+];

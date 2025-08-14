@@ -1,26 +1,21 @@
-import * as vscode from "vscode";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-//import * as prettier from "prettier";
-//import * as dotenv from "dotenv";
-import { getWebviewContent } from "./webview";
-import { exec } from "child_process";
-// Load environment variables from .env file
-//dotenv.config();
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { formatCode } = require('../utils/codeFormatter');
 
-//console.log("✅ Loaded ENV File: ", process.env.GEMINI_API_KEY ? "Success" : "Failed");
+/**
+ * AI Service Module - Handles all AI-related operations for code optimization
+ */
 
-// Retrieve the API key from environment variables
-const API_KEY: string="AIzaSyAGuubOIuDrApnAGiyyD339vekdCWn-mkE";
+// API Configuration
+const API_KEY = "AIzaSyAGuubOIuDrApnAGiyyD339vekdCWn-mkE";
 if (!API_KEY) {
-    console.error("❌ API key not found! Check your .env file.");
-    throw new Error("API key not found. Set GEMINI_API_KEY in your .env file.");
+    console.error("❌ API key not found!");
+    throw new Error("API key not found.");
 } else {
     console.log("✅ API key loaded successfully!");
 }
 
 // Initialize Google Generative AI model
 const genAI = new GoogleGenerativeAI(API_KEY);
-
 console.log("🚀 GoogleGenerativeAI Model Initialized");
 
 // Supported programming languages for validation
@@ -29,27 +24,12 @@ const SUPPORTED_LANGUAGES = new Set([
     'csharp', 'ruby', 'php', 'swift', 'go', 'rust', 'c', 'c++'
 ]);
 
-// Interface for syntax issues
-interface SyntaxIssue {
-    line: number;
-    column: number;
-    message: string;
-    severity: 'error' | 'warning';
-}
-
-// Interface for validation results
-interface ValidationResult {
-    isValid: boolean;
-    issues: SyntaxIssue[];
-    rawResponse?: string;
-}
-
 /**
  * Detects the programming language of the given code snippet using Gemini AI.
- * @param code The code snippet to analyze.
- * @returns The detected programming language or 'unknown' if unsupported.
+ * @param {string} code - The code snippet to analyze
+ * @returns {Promise<string>} The detected programming language or 'unknown' if unsupported
  */
-async function detectLanguage(code: string): Promise<string> {
+async function detectLanguage(code) {
     try {
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-002" });
         const prompt = `Determine the programming language of the following code snippet. 
@@ -86,16 +66,12 @@ async function detectLanguage(code: string): Promise<string> {
 
 /**
  * Generates an explanation for the optimizations made to the code.
- * @param originalCode The original code snippet.
- * @param optimizedCode The optimized code snippet.
- * @param language The programming language of the code.
- * @returns A string explaining the optimizations.
+ * @param {string} originalCode - The original code snippet
+ * @param {string} optimizedCode - The optimized code snippet
+ * @param {string} language - The programming language of the code
+ * @returns {Promise<string>} A string explaining the optimizations
  */
-async function generateOptimizationExplanation(
-    originalCode: string,
-    optimizedCode: string,
-    language: string
-): Promise<string> {
+async function generateOptimizationExplanation(originalCode, optimizedCode, language) {
     try {
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-002" });
         const prompt = `
@@ -120,11 +96,11 @@ async function generateOptimizationExplanation(
         const result = await model.generateContent(prompt);
         const explanation = result.response.text().trim();
 
-        console.log("Generated Explanation (Raw):", explanation); // Debugging
+        console.log("Generated Explanation (Raw):", explanation);
 
         // Remove Markdown formatting
         const cleanedExplanation = explanation.replace(/```[a-z]*\n/g, '').replace(/```/g, '').trim();
-        console.log("Generated Explanation (Cleaned):", cleanedExplanation); // Debugging
+        console.log("Generated Explanation (Cleaned):", cleanedExplanation);
 
         return cleanedExplanation;
     } catch (error) {
@@ -137,15 +113,16 @@ async function generateOptimizationExplanation(
         - Trees were replaced with graphs for more flexible traversals.`;
     }
 }
+
 /**
  * Optimizes the given code snippet and provides an explanation.
- * @param userCode The code snippet to optimize.
- * @param retries The number of retry attempts in case of failure.
- * @returns An object containing the optimized code and its explanation.
+ * @param {string} userCode - The code snippet to optimize
+ * @returns {Promise<{code: string, explanation: string}>} An object containing the optimized code and its explanation
  */
-async function getOptimizedCode(userCode: string): Promise<{ code: string; explanation: string }> {
+async function getOptimizedCode(userCode) {
     try {
         // Notify the user that optimization has started
+        const vscode = require('vscode');
         vscode.window.showInformationMessage("Optimization process started...");
 
         // Detect the language of the user code
@@ -162,7 +139,7 @@ async function getOptimizedCode(userCode: string): Promise<{ code: string; expla
         // Check if optimization is possible
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-002" });
         const optimizationCheckPrompt = `
-        Analyze the logic and functoinality of the following ${language} code and determine if it can be optimized by replacing inefficient data structures.
+        Analyze the logic and functionality of the following ${language} code and determine if it can be optimized by replacing inefficient data structures.
         If not, check if the code has a logic that can be optimised to better time complexity.
         If not , lastly check if code is using inbuilt functions that can be replaced by better time complexity functions in the  ${language}.
         Again go through the code, there HAS to be something that can be changed to make it more optimal (e.g. replace library functions with written code logic to reduce time complexity)
@@ -193,7 +170,7 @@ async function getOptimizedCode(userCode: string): Promise<{ code: string; expla
         2. Try to understand the logic and usage behind the code and then go ahead to figure out relevant replacements.
         3. Explore multiple replacement options (e.g., hash maps, priority queues, trees, etc.) and select the **best possible** data structure for each case.
         4.If optimising logic, strictly ensure the optimised logic (eg nested for loop -> single for loop), if has a different logic, still gives same required results.
-        5.ENsure the selected data structure is the most optimal in terms of:
+        5.Ensure the selected data structure is the most optimal in terms of:
            - Time complexity (e.g., O(1), O(log n), O(n), etc.)
            - Space complexity (e.g., O(1), O(n), etc.)
            - Problem context (e.g., "Use a Trie for prefix search").
@@ -216,7 +193,7 @@ async function getOptimizedCode(userCode: string): Promise<{ code: string; expla
 
         // Generate a detailed explanation
         const explanation = await generateOptimizationExplanation(userCode, optimizedCode, language);
-        console.log("Generated Explanation:", explanation); // Debugging
+        console.log("Generated Explanation:", explanation);
 
         // Notify the user that optimization is complete
         vscode.window.showInformationMessage("Optimization complete!");
@@ -230,13 +207,14 @@ async function getOptimizedCode(userCode: string): Promise<{ code: string; expla
         }
     }
 }
+
 /**
  * Refines the optimized code based on language-specific rules.
- * @param code The optimized code snippet.
- * @param language The programming language of the code.
- * @returns The refined code snippet.
+ * @param {string} code - The optimized code snippet
+ * @param {string} language - The programming language of the code
+ * @returns {string} The refined code snippet
  */
-function refineOptimizedCode(code: string, language: string): string {
+function refineOptimizedCode(code, language) {
     switch (language) {
         case "cpp":
             if (!code.includes("#include <iostream>")) {
@@ -330,11 +308,11 @@ function refineOptimizedCode(code: string, language: string): string {
 
 /**
  * Validates the syntax of the given code snippet.
- * @param code The code snippet to validate.
- * @param language The programming language of the code.
- * @returns A ValidationResult object indicating whether the code is valid and any issues found.
+ * @param {string} code - The code snippet to validate
+ * @param {string} language - The programming language of the code
+ * @returns {Promise<ValidationResult>} A ValidationResult object indicating whether the code is valid and any issues found
  */
-async function validateSyntax(code: string, language: string): Promise<ValidationResult> {
+async function validateSyntax(code, language) {
     try {
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-002" });
         const prompt = `Act as a ${language} compiler. Analyze this code strictly for syntax errors.
@@ -356,7 +334,7 @@ JSON Response:`;
 
         // Clean Gemini's response
         const jsonString = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-        const validation = JSON.parse(jsonString) as ValidationResult;
+        const validation = JSON.parse(jsonString);
 
         // Add fallback to traditional validation
         if (!validation.issues || validation.issues.length === 0) {
@@ -376,16 +354,11 @@ JSON Response:`;
 
 /**
  * Traditional syntax check as a fallback when AI validation fails.
- * @param code The code snippet to validate.
- * @param language The programming language of the code.
- * @returns A ValidationResult object indicating whether the code is valid and any issues found.
+ * @param {string} code - The code snippet to validate
+ * @param {string} language - The programming language of the code
+ * @returns {Promise<ValidationResult>} A ValidationResult object indicating whether the code is valid and any issues found
  */
-interface ValidationResult {
-    isValid: boolean;
-    issues: SyntaxIssue[];
-}
-
-async function traditionalSyntaxCheck(code: string, language: string): Promise<ValidationResult> {
+async function traditionalSyntaxCheck(code, language) {
     try {
         // Format the code before checking syntax
         code = await formatCode(code, language);
@@ -464,198 +437,33 @@ async function traditionalSyntaxCheck(code: string, language: string): Promise<V
         return formatError(error);
     }
 }
-// Helper function to format error messages
-function formatError(error: unknown): ValidationResult {
+
+/**
+ * Helper function to format error messages
+ * @param {Error} error - The error to format
+ * @returns {ValidationResult} Formatted validation result
+ */
+function formatError(error) {
     return {
         isValid: false,
         issues: [{ line: 1, column: 1, message: error instanceof Error ? error.message : "Unknown syntax error", severity: "error" }]
     };
 }
 
-// Helper function to format syntax errors
-function formatSyntaxError(message: string): ValidationResult {
+/**
+ * Helper function to format syntax errors
+ * @param {string} message - The error message
+ * @returns {ValidationResult} Formatted validation result
+ */
+function formatSyntaxError(message) {
     return {
         isValid: false,
         issues: [{ line: 1, column: 1, message, severity: "error" }]
     };
 }
-/**
- * Reports syntax issues in the code to the VSCode editor.
- * @param issues The list of syntax issues.
- * @param document The VSCode document containing the code.
- */
-function reportSyntaxIssues(issues: SyntaxIssue[], document: vscode.TextDocument) {
-    const diagnostics: vscode.Diagnostic[] = [];
-    
-    issues.forEach(issue => {
-        const line = document.lineAt(issue.line - 1);
-        const range = new vscode.Range(
-            new vscode.Position(issue.line - 1, issue.column - 1),
-            line.range.end
-        );
-        
-        const diagnostic = new vscode.Diagnostic(
-            range,
-            issue.message,
-            issue.severity === 'error' ? 
-                vscode.DiagnosticSeverity.Error : 
-                vscode.DiagnosticSeverity.Warning
-        );
-        
-        diagnostics.push(diagnostic);
-    });
 
-    const collection = vscode.languages.createDiagnosticCollection('ai-syntax');
-    collection.set(document.uri, diagnostics);
-}
-
-/**
- * Formats the given code snippet based on the programming language.
- * @param code The code snippet to format.
- * @param language The programming language of the code.
- * @returns The formatted code snippet.
- */
-// Format code using appropriate formatter
-async function formatCode(code: string, language: string): Promise<string> {
-    return new Promise((resolve) => {
-        let command = "";
-
-        switch (language) {
-            case "javascript":
-            case "typescript":
-                command = `npx prettier --parser ${language} --stdin-filepath temp.${language}`;
-                break;
-            case "python":
-                command = "black -q -";
-                break;
-            case "java":
-                command = "google-java-format -";
-                break;
-            case "cpp":
-            case "c":
-            case "c++":
-                command = "clang-format";
-                break;
-            case "csharp":
-                command = "dotnet format --folder";
-                break;
-            case "ruby":
-                command = "ruby -c";
-                break;
-            case "php":
-                command = "php -l";
-                break;
-            case "swift":
-                command = "swift-format format --stdin";
-                break;
-            case "go":
-                command = "gofmt";
-                break;
-            case "rust":
-                command = "rustfmt";
-                break;
-            default:
-                resolve(code); // Return unformatted code if no formatter is available
-                return;
-        }
-
-        const child = exec(command, (error, stdout) => {
-            if (error) {
-                resolve(code);
-            } else {
-                if (child.stdin) {
-                    child.stdin.write(code);
-                    child.stdin.end();
-                }
-                resolve(stdout.trim());
-            }
-        });
-
-        if (child.stdin) {
-            child.stdin.write(code);
-            child.stdin.end();
-        }
-    });
-}
-
-
-/**
- * Activates the VSCode extension.
- * @param context The VSCode extension context.
- */
-export function activate(context: vscode.ExtensionContext) {
-    context.subscriptions.push(
-        vscode.commands.registerCommand('dsxpert.optimizeCode', async () => {
-            const editor = vscode.window.activeTextEditor;
-            if (!editor) {
-                vscode.window.showErrorMessage("No active editor found.");
-                return;
-            }
-    
-            const userCode = editor.document.getText();
-            try {
-                // Show a progress notification
-                await vscode.window.withProgress({
-                    location: vscode.ProgressLocation.Notification,
-                    title: "Optimizing Code...",
-                    cancellable: false
-                }, async (progress) => {
-                    const { code, explanation } = await getOptimizedCode(userCode);
-                    console.log("Explanation Passed to Webview:", explanation); // Debugging
-    
-                    // Show the optimized code and explanation in a webview
-                    const panel = vscode.window.createWebviewPanel(
-                        'optimizationResult',
-                        'Optimization Result',
-                        vscode.ViewColumn.Beside,
-                        {
-                            enableScripts: true // Enable JavaScript in the webview
-                        }
-                    );
-    
-                    // Set the HTML content for the webview
-                    const stylesUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', 'styles.css'));
-                    const scriptUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', 'script.js'));
-                    panel.webview.html = getWebviewContent(userCode, code, explanation, stylesUri, scriptUri);
-    
-                    // Handle messages from the webview
-                    panel.webview.onDidReceiveMessage(async (message) => {
-                        switch (message.command) {
-                            case 'accept':
-                                // Replace the editor's content with the optimized code
-                                const edit = new vscode.WorkspaceEdit();
-                                const document = editor.document;
-                                const fullRange = new vscode.Range(
-                                    document.positionAt(0),
-                                    document.positionAt(userCode.length)
-                                );
-                                edit.replace(document.uri, fullRange, code);
-                                await vscode.workspace.applyEdit(edit);
-                                vscode.window.showInformationMessage("Optimized code accepted!");
-                                panel.dispose(); // Close the webview
-                                break;
-    
-                            case 'reject':
-                                vscode.window.showInformationMessage("Optimized code rejected.");
-                                panel.dispose(); // Close the webview
-                                break;
-                        }
-                    });
-                });
-            } catch (error) {
-                const errorMessage = (error as Error).message;
-                vscode.window.showErrorMessage(`Failed to optimize code: ${errorMessage}`);
-            }
-        })
-    );
-}
-
-// Deactivates the VSCode extension.
-
-
-export function deactivate(): void {
-    console.log("🛑 Extension Deactivated: DSXpert");
-}
-
-// Export functions for testing or external use
-export { detectLanguage, getOptimizedCode };
+module.exports = {
+    detectLanguage,
+    getOptimizedCode,
+    validateSyntax
+};

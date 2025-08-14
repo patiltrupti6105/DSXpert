@@ -1,12 +1,17 @@
-import * as vscode from 'vscode';
+/**
+ * Webview Module - Handles the webview content generation for displaying optimization results
+ */
 
-export function getWebviewContent(
-    originalCode: string,
-    optimizedCode: string,
-    explanation: string,
-    stylesUri: vscode.Uri,
-    scriptUri: vscode.Uri
-): string {
+/**
+ * Generates the HTML content for the webview that displays optimization results.
+ * @param {string} originalCode - The original code snippet
+ * @param {string} optimizedCode - The optimized code snippet
+ * @param {string} explanation - The explanation of optimizations made
+ * @param {vscode.Uri} stylesUri - URI to the styles CSS file
+ * @param {vscode.Uri} scriptUri - URI to the script JS file
+ * @returns {string} The HTML content for the webview
+ */
+function getWebviewContent(originalCode, optimizedCode, explanation, stylesUri, scriptUri) {
     const isOptimized = optimizedCode !== originalCode;
 
     return `
@@ -48,3 +53,7 @@ export function getWebviewContent(
         </html>
     `;
 }
+
+module.exports = {
+    getWebviewContent
+};

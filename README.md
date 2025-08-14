@@ -1,55 +1,115 @@
-# DSXpert
+# DSXpert - AI-Powered Data Structure Optimization
 
-DSXpert is a VS Code extension that helps optimize code by automatically suggesting better data structures and improving algorithm efficiency. The extension integrates AI to analyze the code and provides an optimized version along with an explanation.
+DSXpert is a VS Code extension that uses AI to automatically optimize code by replacing inefficient data structures with more optimal alternatives.
 
-## Installation
-
-### From the Visual Studio Code Marketplace
-You can install DSXpert directly from the Visual Studio Code Marketplace:
-
-1. Open VS Code.
-2. Go to the **Extensions** view (`Ctrl+Shift+X` or `Cmd+Shift+X` on macOS).
-3. Search for **DSXpert**.
-4. Click **Install**.
-5. Once installed, activate the extension using the `DSXpert: Optimize Code` command.
-
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=devsimplify.dsxpert)
-
----
-
+https://youtu.be/y7efJvrcHQQ?feature=shared
 ## Features
 
-- 🚀 **Instant Code Optimization** – Automatically refactors your code with better data structures.
-- 💡 **AI-powered Suggestions** – Get explanations for suggested improvements.
-- 🎨 **User-Friendly UI** – Toggle between **Original** and **Optimized** code effortlessly.
-- ✅ **Accept or Reject Changes** – You have full control over modifications.
+- **AI-Powered Code Optimization**: Automatically detects and replaces inefficient data structures
+- **Multi-Language Support**: Supports Python, Java, C++, JavaScript, TypeScript, C#, Ruby, PHP, Swift, Go, and Rust
+- **Syntax Validation**: Validates code syntax before optimization
+- **Interactive Results**: View original vs optimized code with detailed explanations
+- **One-Click Application**: Accept or reject optimizations with a single click
 
-![image](https://github.com/user-attachments/assets/95525226-38d7-4280-949c-94afb109577c)
+## Installation
+Watch Youtube video for demo-
+https://youtu.be/y7efJvrcHQQ?feature=shared
+1. Download the `.vsix` file from the releases
+2. In VS Code, go to Extensions (Ctrl+Shift+X)
+3. Click the "..." menu and select "Install from VSIX..."
+4. Select the downloaded file
 
-## How to Use
+## Usage
 
-1. Open a file with code that you want to optimize.
-2. Run the `DSXpert: Optimize Code` command from the Command Palette (`Ctrl+Shift+P` or `Cmd+Shift+P`).
-   
-   ![image](https://github.com/user-attachments/assets/605d8767-468f-43f7-bc29-24e6462aadfc)
+### Optimize Code
+1. Open a file with code you want to optimize
+2. Press `Ctrl+Shift+P` to open the command palette
+3. Type "Optimize Code" and select the command
+4. The extension will analyze your code and show optimization results
 
-3. A webview will appear displaying:
-   - **Original Code**
-   - **Optimized Code** (if any changes were made)
-   - **Explanation** of the changes
-   
-     ![image](https://github.com/user-attachments/assets/f3b2a66b-34d8-43f5-b02f-47ae087c9ece)
+### Validate Syntax
+1. Open a file with code you want to validate
+2. Press `Ctrl+Shift+P` to open the command palette
+3. Type "Validate Syntax" and select the command
+4. The extension will check for syntax errors
 
-4. Click `Accept` to apply the optimized code, or `Reject` to discard changes.
-   
-   ![image](https://github.com/user-attachments/assets/544d6f2c-a54f-46a3-8446-acedcca1a0bb)
+## Project Structure
+
+```
+dsxpert/
+├── src/
+│   ├── extension.js              # Main extension entry point
+│   ├── webview.js                # Webview content generation
+│   ├── services/
+│   │   └── aiService.js          # AI-related functionality
+│   └── utils/
+│       └── codeFormatter.js      # Code formatting utilities
+├── media/
+│   ├── styles.css                # Webview styles
+│   ├── script.js                 # Webview scripts
+│   └── logo.png                  # Extension logo
+├── package.json                  # Extension manifest
+└── README.md                     # This file
+```
+
+## Architecture
+
+### Core Modules
+
+- **extension.js**: Main extension file that registers commands and handles user interactions
+- **aiService.js**: Contains all AI-related functionality including language detection, code optimization, and syntax validation
+- **webview.js**: Generates HTML content for displaying optimization results
+- **codeFormatter.js**: Handles code formatting for different programming languages
+
+### Key Features
+
+1. **Language Detection**: Uses AI to automatically detect the programming language of the code
+2. **Code Optimization**: Analyzes code and suggests optimal data structure replacements
+3. **Syntax Validation**: Validates code syntax before and after optimization
+4. **Interactive UI**: Provides a webview interface to compare original and optimized code
+
+## Development
+
+### Prerequisites
+- Node.js (v14 or higher)
+- VS Code
+
+### Setup
+1. Clone the repository
+2. Run `npm install` to install dependencies
+3. Press F5 in VS Code to run the extension in debug mode
+
+### Building
+```bash
+npm run lint          # Run ESLint
+npm run test          # Run tests
+```
+
+## Configuration
+
+The extension uses Google's Gemini AI API for code analysis and optimization. Make sure you have a valid API key configured.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## Leave Feedback!
+https://youtu.be/y7efJvrcHQQ?feature=shared
+Head straight to the comment section!
 
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for more details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Contact
-For any issues or feature requests, feel free to open an issue on GitHub or contact the developer at `patiltrupti6105@gmail.com`.
+## Changelog
 
-## Contributing
-For any issues or feature requests, please open an [issue on GitHub](https://github.com/patiltrupti6105/DSXpert/issues).
+### Version 1.0.7
+- Converted from TypeScript to pure JavaScript
+- Improved file organization and structure
+- Enhanced code documentation
+- Removed unused dependencies
+- Better error handling and user feedback
