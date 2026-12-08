@@ -6,7 +6,7 @@ const { formatCode } = require('../utils/codeFormatter');
  */
 
 // API Configuration
-const API_KEY = "AIzaSyAGuubOIuDrApnAGiyyD339vekdCWn-mkE";
+const API_KEY = "YOUR-GEMINI-API-KEY";
 if (!API_KEY) {
     console.error("❌ API key not found!");
     throw new Error("API key not found.");
